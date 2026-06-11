@@ -15,13 +15,6 @@
       "contact": "+254 703 082000",
       "county": "Nairobi",
       "is_emergency_ready": true
-    }, {
-      "id": "HOSP-002.5",
-      "name": "The Nairobi Hospital",
-      "location": "Argwings Kodhek Rd, Hurlingham, Nairobi",
-      "contact": "+254 703 082000",
-      "county": "Nairobi",
-      "is_emergency_ready": true
     },
     {
       "id": "HOSP-003",
@@ -49,24 +42,73 @@
     },
     {
       "id": "INV-003",
-      "hospital_id": "HOSP-002",
-      "blood_type": "B+",
-      "units_available": 18,
+      "hospital_id": "HOSP-001",
+      "blood_type": "A+",
+      "units_available": 15,
       "status": "Normal"
     },
     {
       "id": "INV-004",
+      "hospital_id": "HOSP-001",
+      "blood_type": "B+",
+      "units_available": 8,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-005",
+      "hospital_id": "HOSP-002",
+      "blood_type": "O+",
+      "units_available": 20,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-006",
       "hospital_id": "HOSP-002",
       "blood_type": "O-",
       "units_available": 0,
       "status": "Out of Stock"
     },
     {
-      "id": "INV-005",
+      "id": "INV-007",
+      "hospital_id": "HOSP-002",
+      "blood_type": "A-",
+      "units_available": 4,
+      "status": "Critical"
+    },
+    {
+      "id": "INV-008",
+      "hospital_id": "HOSP-002",
+      "blood_type": "AB+",
+      "units_available": 12,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-009",
+      "hospital_id": "HOSP-003",
+      "blood_type": "O+",
+      "units_available": 11,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-010",
       "hospital_id": "HOSP-003",
       "blood_type": "A+",
       "units_available": 25,
       "status": "Normal"
+    },
+    {
+      "id": "INV-011",
+      "hospital_id": "HOSP-003",
+      "blood_type": "B-",
+      "units_available": 1,
+      "status": "Critical"
+    },
+    {
+      "id": "INV-012",
+      "hospital_id": "HOSP-003",
+      "blood_type": "AB-",
+      "units_available": 3,
+      "status": "Critical"
     }
   ]
 }
