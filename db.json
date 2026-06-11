@@ -15,6 +15,13 @@
       "contact": "+254 703 082000",
       "county": "Nairobi",
       "is_emergency_ready": true
+    }, {
+      "id": "HOSP-002.5",
+      "name": "The Nairobi Hospital",
+      "location": "Argwings Kodhek Rd, Hurlingham, Nairobi",
+      "contact": "+254 703 082000",
+      "county": "Nairobi",
+      "is_emergency_ready": true
     },
     {
       "id": "HOSP-003",
