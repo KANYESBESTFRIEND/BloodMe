@@ -1,0 +1,65 @@
+{
+  "hospitals": [
+    {
+      "id": "HOSP-001",
+      "name": "Kenyatta National Hospital",
+      "location": "Hospital Rd, Upper Hill, Nairobi",
+      "contact": "+254 20 2726300",
+      "county": "Nairobi",
+      "is_emergency_ready": true
+    },
+    {
+      "id": "HOSP-002",
+      "name": "The Nairobi Hospital",
+      "location": "Argwings Kodhek Rd, Hurlingham, Nairobi",
+      "contact": "+254 703 082000",
+      "county": "Nairobi",
+      "is_emergency_ready": true
+    },
+    {
+      "id": "HOSP-003",
+      "name": "Mbagathi County Hospital",
+      "location": "Mbagathi Rd, Nairobi",
+      "contact": "+254 20 2724712",
+      "county": "Nairobi",
+      "is_emergency_ready": false
+    }
+  ],
+  "inventory": [
+    {
+      "id": "INV-001",
+      "hospital_id": "HOSP-001",
+      "blood_type": "O+",
+      "units_available": 42,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-002",
+      "hospital_id": "HOSP-001",
+      "blood_type": "O-",
+      "units_available": 2,
+      "status": "Critical"
+    },
+    {
+      "id": "INV-003",
+      "hospital_id": "HOSP-002",
+      "blood_type": "B+",
+      "units_available": 18,
+      "status": "Normal"
+    },
+    {
+      "id": "INV-004",
+      "hospital_id": "HOSP-002",
+      "blood_type": "O-",
+      "units_available": 0,
+      "status": "Out of Stock"
+    },
+    {
+      "id": "INV-005",
+      "hospital_id": "HOSP-003",
+      "blood_type": "A+",
+      "units_available": 25,
+      "status": "Normal"
+    }
+  ]
+}
