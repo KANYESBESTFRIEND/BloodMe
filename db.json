@@ -41,74 +41,59 @@
       "status": "Critical"
     },
     {
-      "id": "INV-003",
-      "hospital_id": "HOSP-001",
-      "blood_type": "A+",
-      "units_available": 15,
-      "status": "Normal"
-    },
-    {
-      "id": "INV-004",
-      "hospital_id": "HOSP-001",
-      "blood_type": "B+",
-      "units_available": 8,
-      "status": "Normal"
-    },
-    {
-      "id": "INV-005",
-      "hospital_id": "HOSP-002",
-      "blood_type": "O+",
-      "units_available": 20,
-      "status": "Normal"
-    },
-    {
       "id": "INV-006",
       "hospital_id": "HOSP-002",
       "blood_type": "O-",
       "units_available": 0,
       "status": "Out of Stock"
+    }
+  ],
+  "patients": [
+    {
+      "id": "PAT-001",
+      "name": "Kamau Mwangi",
+      "blood_type": "O-",
+      "units_needed": 2,
+      "patient_type": "In-Patient",
+      "priority": "High",
+      "hospital_id": "HOSP-001",
+      "status": "Waitlist: Request Approved",
+      "sms_notifications": {
+        "request_approved": true,
+        "blood_ready": false
+      }
     },
     {
-      "id": "INV-007",
-      "hospital_id": "HOSP-002",
-      "blood_type": "A-",
-      "units_available": 4,
-      "status": "Critical"
+      "id": "PAT-002",
+      "name": "Fatuma Ali",
+      "blood_type": "O-",
+      "units_needed": 1,
+      "patient_type": "Out-Patient",
+      "priority": "Medium",
+      "hospital_id": "HOSP-001",
+      "status": "Waitlist: Request Approved",
+      "sms_notifications": {
+        "request_approved": true,
+        "blood_ready": false
+      }
+    }
+  ],
+  "donors": [
+    {
+      "id": "DNR-101",
+      "name": "Brian Otieno",
+      "blood_type": "O-",
+      "contact": "+254 712 345678",
+      "last_donation_date": "2026-02-14",
+      "is_eligible": true
     },
     {
-      "id": "INV-008",
-      "hospital_id": "HOSP-002",
-      "blood_type": "AB+",
-      "units_available": 12,
-      "status": "Normal"
-    },
-    {
-      "id": "INV-009",
-      "hospital_id": "HOSP-003",
-      "blood_type": "O+",
-      "units_available": 11,
-      "status": "Normal"
-    },
-    {
-      "id": "INV-010",
-      "hospital_id": "HOSP-003",
+      "id": "DNR-102",
+      "name": "Grace Mutua",
       "blood_type": "A+",
-      "units_available": 25,
-      "status": "Normal"
-    },
-    {
-      "id": "INV-011",
-      "hospital_id": "HOSP-003",
-      "blood_type": "B-",
-      "units_available": 1,
-      "status": "Critical"
-    },
-    {
-      "id": "INV-012",
-      "hospital_id": "HOSP-003",
-      "blood_type": "AB-",
-      "units_available": 3,
-      "status": "Critical"
+      "contact": "+254 722 987654",
+      "last_donation_date": "2026-05-20",
+      "is_eligible": false
     }
   ]
 }

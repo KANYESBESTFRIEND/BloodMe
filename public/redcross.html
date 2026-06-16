@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodMe - Red Cross Logistics</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <header class="bg-gray-800 border-b border-gray-700 p-4 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black text-red-500 tracking-wider">🚒 Red Cross Dispatch Control</h1>
+            <a href="/index.html" class="text-sm bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-gray-300 transition">Log Out</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-8">
+        
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-lg font-black text-red-400">Live Shortage Monitor & Cargo Fulfillment</h2>
+                    <p class="text-xs text-gray-400">Deploy transportation coolers to critical facilities facing immediate inventory stock depletion</p>
+                </div>
+                <button onclick="loadRedCrossMap()" class="bg-gray-700 hover:bg-gray-600 text-xs font-bold px-3 py-1.5 rounded transition">🔄 Refresh Monitor</button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-700 text-sm">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-xs font-bold text-gray-400 uppercase">
+                        <tr>
+                            <th class="p-3">Facility Center</th>
+                            <th class="p-3">Geographic Location</th>
+                            <th class="p-3 text-center">Group</th>
+                            <th class="p-3 text-center">Remaining Balance</th>
+                            <th class="p-3 text-center">Triage Severity</th>
+                            <th class="p-3 text-right">Logistics Command</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rc-critical-rows" class="divide-y divide-gray-700">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 space-y-4">
+                <h2 class="text-lg font-black text-gray-200">Schedule Donation Drive</h2>
+                <p class="text-xs text-gray-400">Deploy pop-up drive-through centers. Once scheduled, these instantly sync live to all user Donor profile dashboards.</p>
+                <form onsubmit="scheduleDrive(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Drive Name / Venue</label>
+                        <input type="text" id="drive-name" placeholder="e.g. Nairobi Archives Drive-Through" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Target Date</label>
+                        <input type="date" id="drive-date" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500 text-gray-400">
+                    </div>
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg transition text-sm shadow-md">
+                        Broadcast Drive Parameters
+                    </button>
+                </form>
+            </div>
+
+            <div class="md:col-span-2 space-y-4">
+                <h2 class="text-lg font-black text-gray-200">Active Mobile Camps / Donor Requests</h2>
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3" id="active-drives-box">
+                    <div class="flex justify-between items-center text-sm border-b border-gray-800 pb-2">
+                        <div>
+                            <p class="font-bold text-gray-300">Nairobi Central Blood Bank Drive</p>
+                            <p class="text-xs text-gray-500">Scheduled: Ongoing Core Deployment</p>
+                        </div>
+                        <span class="bg-green-900/50 text-green-400 font-mono text-xs px-2 py-0.5 rounded border border-green-800 font-bold">ACTIVE REGISTRATION</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function loadRedCrossMap() {
+            const res = await fetch('/api/redcross/critical');
+            const data = await res.json();
+            const container = document.getElementById('rc-critical-rows');
+            
+            if(data.length === 0) {
+                container.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-green-400 font-mono font-semibold">✓ Logistics Balance Stable: No facility shortage alarms triggered.</td></tr>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            data.forEach(item => {
+                const badge = item.status === 'Out of Stock' ? 'bg-red-900 text-red-300 border border-red-700' : 'bg-amber-900 text-amber-300 border border-amber-700';
+                container.innerHTML += `
+                    <tr class="hover:bg-gray-700/20">
+                        <td class="p-3 font-bold">${item.hospital_name}</td>
+                        <td class="p-3 text-gray-400 text-xs">${item.location}</td>
+                        <td class="p-3 text-center font-mono font-black text-red-400">${item.blood_type}</td>
+                        <td class="p-3 text-center font-mono font-semibold">${item.units_left} Pints</td>
+                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs uppercase tracking-wider font-extrabold ${badge}">${item.status}</span></td>
+                        <td class="p-3 text-right">
+                            <button onclick="dispatchDelivery('${item.inventory_id}')" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3 py-1.5 rounded transition shadow">
+                                🚚 Dispatch Cargo Box (+10)
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function dispatchDelivery(invId) {
+            const res = await fetch('/api/redcross/deliver', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ inventory_id: invId, units_delivered: 10 })
+            });
+
+            if(res.ok) {
+                alert("Cargo Dispatched: Fleet tracking telemetry synced. Stock successfully updated at target facility backend array!");
+                loadRedCrossMap();
+            }
+        }
+
+        function scheduleDrive(e) {
+            e.preventDefault();
+            const name = document.getElementById('drive-name').value;
+            const date = document.getElementById('drive-date').value;
+
+            // Save configuration item inside running session state
+            localStorage.setItem('latest_drive_venue', name);
+            localStorage.setItem('latest_drive_date', date);
+
+            const container = document.getElementById('active-drives-box');
+            container.innerHTML += `
+                <div class="flex justify-between items-center text-sm border-b border-gray-800 pb-2 pt-2 animate-pulse">
+                    <div>
+                        <p class="font-bold text-red-400">${name}</p>
+                        <p class="text-xs text-gray-500">Scheduled: ${date}</p>
+                    </div>
+                    <span class="bg-blue-900/50 text-blue-400 font-mono text-xs px-2 py-0.5 rounded border border-blue-800 font-bold">BROADCASTING TO DONORS</span>
+                </div>
+            `;
+
+            document.getElementById('drive-name').value = '';
+            document.getElementById('drive-date').value = '';
+            alert("Drive parameter packet broadcasted successfully across the BloodMe environment network!");
+        }
+
+        document.addEventListener('DOMContentLoaded', loadRedCrossMap);
+    </script>
+</body>
+</html>

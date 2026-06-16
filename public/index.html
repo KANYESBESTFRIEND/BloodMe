@@ -3,174 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BloodMe - Dashboard Portal</title>
+    <title>BloodMe - Access Portal</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col justify-between font-sans">
 
-    <header class="bg-gray-800 border-b border-gray-700 p-4 sticky top-0 z-50">
+    <header class="bg-gray-800 border-b border-gray-700 p-4 shadow-md">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-black text-red-500 tracking-wider">🩸 BloodMe</h1>
-            <span class="bg-gray-700 px-3 py-1 rounded text-sm text-gray-300 font-mono">Mock Environment</span>
+            <span class="bg-gray-700 px-3 py-1 rounded text-sm text-gray-300 font-mono">Unified Kenya Portal</span>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-12">
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="bg-gray-800 border border-gray-700 p-6 md:p-8 rounded-2xl shadow-2xl max-w-md w-full space-y-6">
+            
+            <div class="flex border-b border-gray-700 text-center">
+                <button id="tab-login" onclick="switchAuthMode('login')" class="w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150">Sign In</button>
+                <button id="tab-signup" onclick="switchAuthMode('signup')" class="w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150">Create Account</button>
+            </div>
 
-        <section class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-xl">
-            <div class="flex items-center space-x-3 mb-6">
-                <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400">🏢</div>
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                
                 <div>
-                    <h2 class="text-xl font-bold">Hospital Staff Management Panel</h2>
-                    <p class="text-sm text-gray-400">Simulate a hospital administrator updating live pint volumes</p>
+                    <h2 id="form-title" class="text-xl font-black">Welcome Back</h2>
+                    <p id="form-subtitle" class="text-xs text-gray-400">Log in to manage parameters or requests</p>
                 </div>
-            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-900/50 p-4 rounded-lg border border-gray-800">
-                <div class="bg-gray-800 p-4 rounded border border-gray-700">
-                    <h3 class="font-bold text-red-400 mb-2">Kenyatta National Hospital</h3>
-                    <p class="text-xs text-gray-400 mb-4">Targeting: O-Negative (INV-002)</p>
-                    <div class="flex space-x-2">
-                        <input type="number" id="units-inv-002" placeholder="Pints" class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 focus:outline-none focus:border-blue-500">
-                        <button onclick="submitHospitalUpdate('INV-002')" class="bg-blue-600 hover:bg-blue-500 text-sm font-semibold px-4 py-1.5 rounded transition">Update</button>
+                <div class="space-y-3">
+                    <div id="field-name" class="hidden">
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Full Name / Facility Title</label>
+                        <input type="text" id="auth-username" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
                     </div>
-                </div>
 
-                <div class="bg-gray-800 p-4 rounded border border-gray-700">
-                    <h3 class="font-bold text-red-400 mb-2">The Nairobi Hospital</h3>
-                    <p class="text-xs text-gray-400 mb-4">Targeting: A-Negative (INV-007)</p>
-                    <div class="flex space-x-2">
-                        <input type="number" id="units-inv-007" placeholder="Pints" class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 focus:outline-none focus:border-blue-500">
-                        <button onclick="submitHospitalUpdate('INV-007')" class="bg-blue-600 hover:bg-blue-500 text-sm font-semibold px-4 py-1.5 rounded transition">Update</button>
-                    </div>
-                </div>
-
-                <div class="bg-gray-800 p-4 rounded border border-gray-700">
-                    <h3 class="font-bold text-red-400 mb-2">Mbagathi County Hospital</h3>
-                    <p class="text-xs text-gray-400 mb-4">Targeting: B-Negative (INV-011)</p>
-                    <div class="flex space-x-2">
-                        <input type="number" id="units-inv-011" placeholder="Pints" class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 focus:outline-none focus:border-blue-500">
-                        <button onclick="submitHospitalUpdate('INV-011')" class="bg-blue-600 hover:bg-blue-500 text-sm font-semibold px-4 py-1.5 rounded transition">Update</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div class="flex items-center space-x-3">
-                    <div class="p-2 bg-red-500/20 rounded-lg text-red-400">🚒</div>
                     <div>
-                        <h2 class="text-xl font-bold">Red Cross Logistics & Emergency Mapping</h2>
-                        <p class="text-sm text-gray-400">Live monitoring of national critical shortages and fulfillment tracking</p>
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Email Address</label>
+                        <input type="email" id="auth-email" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <div id="field-phone" class="hidden">
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Phone Number (SMS Contact)</label>
+                        <input type="tel" id="auth-phone" placeholder="+254..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <div id="field-location" class="hidden">
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">County Location</label>
+                        <input type="text" id="auth-location" placeholder="e.g. Nairobi" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Password</label>
+                        <input type="password" id="auth-password" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Access Authorization Role</label>
+                        <select id="auth-role" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
+                            <option value="patient">Patient (Request Blood & Track Waitlist)</option>
+                            <option value="donor">Donor (Find Drives & Log Status)</option>
+                            <option value="hospital">Hospital Staff (Manage Stock & Allocate)</option>
+                            <option value="redcross">Red Cross Logistics (Dispatch Cargo & SOS Tracking)</option>
+                        </select>
                     </div>
                 </div>
-                <button onclick="loadRedCrossDashboard()" class="bg-gray-700 hover:bg-gray-600 font-medium px-4 py-2 rounded text-sm transition">🔄 Refresh Critical Map</button>
-            </div>
 
-            <div class="overflow-x-auto rounded-lg border border-gray-700">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-900/80 border-b border-gray-700 text-xs font-bold uppercase text-gray-400 tracking-wider">
-                            <th class="p-4">Facility</th>
-                            <th class="p-4">Location</th>
-                            <th class="p-4 text-center">Blood Type</th>
-                            <th class="p-4 text-center">Current Stock</th>
-                            <th class="p-4 text-center">Status</th>
-                            <th class="p-4 text-right">Emergency Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="critical-logistics-list" class="divide-y divide-gray-700 bg-gray-800">
-                        </tbody>
-                </table>
-            </div>
-        </section>
-
+                <button type="submit" id="submit-btn" class="w-full mt-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-lg transition duration-150 shadow-lg">
+                    Authenticate Session
+                </button>
+            </form>
+        </div>
     </main>
 
     <script>
-        // Feature 1: Hospital staff updates stock levels
-        async function submitHospitalUpdate(inventoryId) {
-            const unitInput = document.getElementById(`units-inv-${inventoryId}`);
-            const units = unitInput.value;
+        let currentMode = 'login';
 
-            if (units === '') {
-                alert('Please provide a valid volume number.');
-                return;
-            }
+        function switchAuthMode(mode) {
+            currentMode = mode;
+            const tLogin = document.getElementById('tab-login');
+            const tSignup = document.getElementById('tab-signup');
+            const fTitle = document.getElementById('form-title');
+            const fSub = document.getElementById('form-subtitle');
+            const sBtn = document.getElementById('submit-btn');
 
-            const res = await fetch(`/api/inventory/${inventoryId}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ units_available: units })
-            });
+            // Dynamic Form Extenders elements
+            const fName = document.getElementById('field-name');
+            const fPhone = document.getElementById('field-phone');
+            const fLoc = document.getElementById('field-location');
 
-            if (res.ok) {
-                unitInput.value = '';
-                // Automatically reload the lower logistics map to reflect the change
-                loadRedCrossDashboard();
-            } else {
-                alert('Backend rejected inventory update.');
-            }
-        }
-
-        // Feature 2: Red Cross tracking map queries pipeline configurations
-        async function loadRedCrossDashboard() {
-            const listContainer = document.getElementById('critical-logistics-list');
-            listContainer.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500 font-medium">Fetching real-time backend updates...</td></tr>`;
-
-            const res = await fetch('/api/redcross/critical');
-            const data = await res.json();
-
-            if (data.length === 0) {
-                listContainer.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-green-400 font-medium font-mono">✓ System clear: All facility blood stocks stable.</td></tr>`;
-                return;
-            }
-
-            listContainer.innerHTML = ''; // Wipe loading indicator placeholder
-
-            data.forEach(item => {
-                const badgeColor = item.status === 'Out of Stock' ? 'bg-red-900 text-red-200 border border-red-700' : 'bg-amber-900 text-amber-200 border border-amber-700';
+            if (mode === 'signup') {
+                tLogin.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
+                tSignup.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
+                fTitle.innerText = "Register System Access";
+                fSub.innerText = "Join the unified BloodMe registry network";
+                sBtn.innerText = "Complete Registration";
                 
-                const row = `
-                    <tr class="hover:bg-gray-700/30 transition duration-150">
-                        <td class="p-4 font-bold text-gray-200">${item.hospital_name}</td>
-                        <td class="p-4 text-sm text-gray-400">${item.location}</td>
-                        <td class="p-4 text-center"><span class="bg-gray-900 px-2.5 py-1 rounded-full font-mono text-sm font-bold text-red-400 border border-gray-700">${item.blood_type}</span></td>
-                        <td class="p-4 text-center font-semibold font-mono text-gray-300">${item.units_left} Pints</td>
-                        <td class="p-4 text-center"><span class="px-2 py-0.5 rounded text-xs uppercase tracking-wider font-extrabold ${badgeColor}">${item.status}</span></td>
-                        <td class="p-4 text-right">
-                            <button onclick="executeRedCrossFulfillment('${item.inventory_id}')" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3 py-1.5 rounded shadow transition">
-                                🚚 Mark as Delivered (+10)
-                            </button>
-                        </td>
-                    </tr>
-                `;
-                listContainer.innerHTML += row;
-            });
-        }
-
-        // Feature 2 Action: Red Cross delivers assets to restock critical facility
-        async function executeRedCrossFulfillment(inventoryId) {
-            const res = await fetch('/api/redcross/deliver', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    inventory_id: inventoryId,
-                    units_delivered: 10 // Simulates dropping off a standard cooler pack box
-                })
-            });
-
-            if (res.ok) {
-                // Refresh log mapping views
-                loadRedCrossDashboard();
+                fName.classList.remove('hidden');
+                fPhone.classList.remove('hidden');
+                fLoc.classList.remove('hidden');
             } else {
-                alert('Logistics delivery operation failed.');
+                tLogin.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
+                tSignup.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
+                fTitle.innerText = "Welcome Back";
+                fSub.innerText = "Log in to manage parameters or requests";
+                sBtn.innerText = "Authenticate Session";
+
+                fName.classList.add('hidden');
+                fPhone.classList.add('hidden');
+                fLoc.classList.add('hidden');
             }
         }
 
-        // Initialize state on bootstrap application load execution cycle
-        document.addEventListener('DOMContentLoaded', loadRedCrossDashboard);
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const selectedRole = document.getElementById('auth-role').value;
+            
+            // Simulation Notification Alert
+            alert(`Authentication Successful! Logging in as: ${selectedRole.toUpperCase()}`);
+
+            // Redirect engine based on your selected multi-portal target files
+            if (selectedRole === 'patient') window.location.href = '/patient.html';
+            if (selectedRole === 'donor') window.location.href = '/donor.html';
+            if (selectedRole === 'hospital') window.location.href = '/hospital.html';
+            if (selectedRole === 'redcross') window.location.href = '/redcross.html';
+        }
     </script>
-</body>
-</html>

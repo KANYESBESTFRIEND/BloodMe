@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodMe - Donor Lifeline</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <header class="bg-gray-800 border-b border-gray-700 p-4 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black text-green-400 tracking-wider">👤 Donor Lifeline Panel</h1>
+            <a href="/index.html" class="text-sm bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-gray-300 transition">Log Out</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <div class="md:col-span-1 space-y-6">
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-black text-green-400">Donor Account Metrics</h2>
+                    <span class="bg-green-900 text-green-300 font-mono text-xs px-2.5 py-1 rounded font-bold border border-green-700">O-Negative</span>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-2 text-sm">
+                    <p class="text-xs text-gray-400 uppercase font-black tracking-wider">Safety Status Indicators</p>
+                    <p class="font-bold text-emerald-400">✓ System Cleared: Eligible to Donate</p>
+                    <p class="text-xs text-gray-500">Minimum rest cycle threshold passed. Thank you for your continued volunteer readiness support!</p>
+                </div>
+                <div class="space-y-2 text-xs text-gray-400">
+                    <p><strong>Last Donation:</strong> February 14, 2026</p>
+                    <p><strong>Total Lifetime Contributions:</strong> 8 Pints saved</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4">
+                <div>
+                    <h2 class="text-lg font-black text-gray-200">Find Upcoming Red Cross Drive-Throughs</h2>
+                    <p class="text-xs text-gray-400">Locate mobile donation camps synchronized by Red Cross dispatch logistics operators</p>
+                </div>
+
+                <div class="space-y-3" id="donor-drives-display">
+                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center text-sm">
+                        <div>
+                            <p class="font-bold text-gray-200">Nairobi Central Blood Bank Drive</p>
+                            <p class="text-xs text-gray-400">Location Area: Regional Headquarters Hub Center</p>
+                        </div>
+                        <button onclick="pledgeDonation('Nairobi Central')" class="bg-green-600 hover:bg-green-500 text-xs font-bold px-3 py-1.5 rounded transition shadow">Pledge Pints</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        function checkSyncedRedCrossDrives() {
+            const displayContainer = document.getElementById('donor-drives-display');
+            
+            // Look for any newly created drives the Red Cross portal just pushed out
+            const remoteDriveName = localStorage.getItem('latest_drive_venue');
+            const remoteDriveDate = localStorage.getItem('latest_drive_date');
+
+            if(remoteDriveName && remoteDriveDate) {
+                displayContainer.innerHTML += `
+                    <div class="bg-gray-900 p-4 rounded-xl border border-red-900/40 flex justify-between items-center text-sm animate-fade-in">
+                        <div>
+                            <p class="font-bold text-red-400">${remoteDriveName} (New Broadcast)</p>
+                            <p class="text-xs text-gray-400">Scheduled Operational Date: <strong>${remoteDriveDate}</strong></p>
+                        </div>
+                        <button onclick="pledgeDonation('${remoteDriveName}')" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3 py-1.5 rounded transition shadow">Pledge Pints</button>
+                    </div>
+                `;
+            }
+        }
+
+        function pledgeDonation(venue) {
+            alert(`Pledge Registered! Thank you for scheduling a donation appointment at the "${venue}" camp. An SMS confirmation ticket has been logged to your device contact number.`);
+        }
+
+        // Bootstrapping life cycles to load global drive variables
+        document.addEventListener('DOMContentLoaded', checkSyncedRedCrossDrives);
+    </script>
+</body>
+</html>

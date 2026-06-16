@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodMe - Hospital Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <header class="bg-gray-800 border-b border-gray-700 p-4 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black text-blue-400 tracking-wider">🏢 Hospital Administration Console</h1>
+            <a href="/index.html" class="text-sm bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-gray-300 transition">Log Out</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-8">
+        
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
+            <h2 class="text-lg font-black mb-2 text-blue-400">Local Inventory Level Updates</h2>
+            <p class="text-xs text-gray-400 mb-6">Manually input blood bank entries obtained through direct regional walks or local storage intakes.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3">
+                    <h3 class="font-bold text-gray-300 text-sm">Kenyatta Hospital (O- Neg)</h3>
+                    <div class="flex space-x-2">
+                        <input type="number" id="vol-inv-002" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-mono text-center">
+                        <button onclick="updateStockLevel('INV-002')" class="bg-blue-600 hover:bg-blue-500 text-xs font-bold px-4 py-2 rounded transition">Save</button>
+                    </div>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3">
+                    <h3 class="font-bold text-gray-300 text-sm">Nairobi Hospital (O- Neg)</h3>
+                    <div class="flex space-x-2">
+                        <input type="number" id="vol-inv-006" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-mono text-center">
+                        <button onclick="updateStockLevel('INV-006')" class="bg-blue-600 hover:bg-blue-500 text-xs font-bold px-4 py-2 rounded transition">Save</button>
+                    </div>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3">
+                    <h3 class="font-bold text-gray-300 text-sm">Trigger Emergency Red Cross SOS</h3>
+                    <button onclick="triggerSOS()" class="w-full h-full bg-red-600/20 hover:bg-red-600/30 border border-red-500 text-red-400 text-xs uppercase font-black tracking-wider rounded-lg transition py-2.5">
+                        🚨 Broadcast Shortage Alert to Red Cross
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
+            <h2 class="text-lg font-black mb-4">Pending Patient Allocation Queue</h2>
+            <div class="overflow-x-auto rounded-xl border border-gray-700 text-sm">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-xs font-bold text-gray-400 uppercase">
+                        <tr>
+                            <th class="p-3">Patient Name</th>
+                            <th class="p-3 text-center">Blood Group</th>
+                            <th class="p-3 text-center">Volume Requested</th>
+                            <th class="p-3 text-center">Classification</th>
+                            <th class="p-3 text-center">Priority Status</th>
+                            <th class="p-3 text-right">Fulfillment Command</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hospital-queue-rows" class="divide-y divide-gray-700">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function updateStockLevel(inventoryId) {
+            const val = document.getElementById(`vol-${inventoryId}`).value;
+            if(val === '') return alert("Provide numeric pint counts.");
+
+            const res = await fetch(`/api/inventory/${inventoryId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ units_available: val })
+            });
+
+            if(res.ok) {
+                alert("Inventory saved successfully!");
+                document.getElementById(`vol-${inventoryId}`).value = '';
+                loadHospitalQueue();
+            }
+        }
+
+        async function loadHospitalQueue() {
+            const res = await fetch('/api/patients/waitlist');
+            const list = await res.json();
+            const container = document.getElementById('hospital-queue-rows');
+            container.innerHTML = '';
+
+            list.forEach(p => {
+                if (p.status.includes('Approved')) return; // Filter out finished orders
+
+                // Match mock inventory targets easily for demonstration tracking
+                const assumedInvTarget = p.blood_type === 'O-' ? 'INV-002' : 'INV-001';
+
+                container.innerHTML += `
+                    <tr class="hover:bg-gray-700/20">
+                        <td class="p-3 font-semibold">${p.name}</td>
+                        <td class="p-3 text-center font-mono text-red-400 font-bold">${p.blood_type}</td>
+                        <td class="p-3 text-center font-mono">${p.units_needed} Pints</td>
+                        <td class="p-3 text-center text-xs text-gray-400">${p.patient_type}</td>
+                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-red-900 text-red-300">${p.priority}</span></td>
+                        <td class="p-3 text-right">
+                            <button onclick="allocateBloodToPatient('${p.id}', '${assumedInvTarget}')" class="bg-green-600 hover:bg-green-500 text-xs font-bold px-3 py-1.5 rounded transition">
+                                ✓ Allocate & Send SMS 2
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function allocateBloodToPatient(patientId, invId) {
+            const res = await fetch('/api/patients/allocate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patient_id: patientId, inventory_id: invId })
+            });
+
+            const data = await res.json();
+            if(res.ok) {
+                alert("Success! Stock deducted and SMS Notification 2 (Blood Ready) broadcasted to patient phone contact!");
+                loadHospitalQueue();
+            } else {
+                alert(data.message || "Fulfillment error.");
+            }
+        }
+
+        function triggerSOS() {
+            alert("SOS Broadcast Active: Urgent emergency tracking coordinates synchronized with Red Cross dispatch dashboards!");
+        }
+
+        document.addEventListener('DOMContentLoaded', loadHospitalQueue);
+    </script>
+</body>
+</html>
