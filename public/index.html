@@ -58,12 +58,19 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Access Authorization Role</label>
-                        <select id="auth-role" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
+                        <select id="auth-role" required onchange="handleRoleChange()" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
                             <option value="patient">Patient (Request Blood & Track Waitlist)</option>
                             <option value="donor">Donor (Find Drives & Log Status)</option>
                             <option value="hospital">Hospital Staff (Manage Stock & Allocate)</option>
+                            <option value="knbts">KNBTS / Central Lab Officer (Testing & Screening)</option>
                             <option value="redcross">Red Cross Logistics (Dispatch Cargo & SOS Tracking)</option>
                         </select>
+                    </div>
+
+                    <!-- KNBTS Specific Officer Field -->
+                    <div id="field-knbts-badge" class="hidden">
+                        <label class="block text-xs font-bold uppercase text-red-400 mb-1">KNBTS Service / Officer ID</label>
+                        <input type="text" id="auth-knbts-id" placeholder="e.g. KNBTS-NBI-8842" class="w-full bg-gray-900 border border-red-500/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
                     </div>
                 </div>
 
@@ -77,6 +84,18 @@
     <script>
         let currentMode = 'login';
 
+        function handleRoleChange() {
+            const role = document.getElementById('auth-role').value;
+            const knbtsField = document.getElementById('field-knbts-badge');
+            
+            // Show Officer Service ID input if signing up as KNBTS
+            if (role === 'knbts' && currentMode === 'signup') {
+                knbtsField.classList.remove('hidden');
+            } else {
+                knbtsField.classList.add('hidden');
+            }
+        }
+
         function switchAuthMode(mode) {
             currentMode = mode;
             const tLogin = document.getElementById('tab-login');
@@ -85,7 +104,6 @@
             const fSub = document.getElementById('form-subtitle');
             const sBtn = document.getElementById('submit-btn');
 
-            // Dynamic Form Extenders elements
             const fName = document.getElementById('field-name');
             const fPhone = document.getElementById('field-phone');
             const fLoc = document.getElementById('field-location');
@@ -111,19 +129,21 @@
                 fPhone.classList.add('hidden');
                 fLoc.classList.add('hidden');
             }
+
+            handleRoleChange();
         }
 
         function handleAuthSubmit(event) {
             event.preventDefault();
             const selectedRole = document.getElementById('auth-role').value;
-            
-            // Simulation Notification Alert
-            alert(`Authentication Successful! Logging in as: ${selectedRole.toUpperCase()}`);
 
-            // Redirect engine based on your selected multi-portal target files
+            // Redirect based on selected role
             if (selectedRole === 'patient') window.location.href = '/patient.html';
             if (selectedRole === 'donor') window.location.href = '/donor.html';
             if (selectedRole === 'hospital') window.location.href = '/hospital.html';
+            if (selectedRole === 'knbts') window.location.href = '/knbts.html';
             if (selectedRole === 'redcross') window.location.href = '/redcross.html';
         }
     </script>
+</body>
+</html>

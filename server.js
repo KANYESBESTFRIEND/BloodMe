@@ -163,3 +163,8 @@ app.post('/api/patients/allocate', (req, res) => {
         updated_stock: stock
     });
 });
+// server.js
+import knbtsRoutes from './routes/knbts.js';
+
+// Register route
+app.use('/api/knbts', knbtsRoutes);

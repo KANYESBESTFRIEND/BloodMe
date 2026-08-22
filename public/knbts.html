@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KNBTS / KNH Lab Portal | BloodMe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+  <!-- Navigation -->
+  <nav class="bg-red-700 text-white px-6 py-4 flex justify-between items-center shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="bg-white text-red-700 font-black text-xl px-3 py-1 rounded-md">BloodMe</div>
+      <span class="text-sm font-semibold tracking-wide border-l border-red-500 pl-3">KNBTS / KNH Central Lab Hub</span>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span class="text-sm bg-red-800 px-3 py-1 rounded-full">Officer ID: #KNBTS-8842</span>
+      <a href="/" class="text-sm hover:underline">Logout</a>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-8">
+    
+    <!-- Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Pending Screening</p>
+        <p class="text-3xl font-bold text-yellow-600 mt-2">14 Units</p>
+        <p class="text-xs text-gray-400 mt-1">From KRCS Mobile Drives</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Cleared / Ready</p>
+        <p class="text-3xl font-bold text-green-600 mt-2">48 Units</p>
+        <p class="text-xs text-gray-400 mt-1">Available for allocation</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Discarded / Quarantined</p>
+        <p class="text-3xl font-bold text-red-600 mt-2">2 Units</p>
+        <p class="text-xs text-gray-400 mt-1">Failed safety screening</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Active Hospital Orders</p>
+        <p class="text-3xl font-bold text-blue-600 mt-2">6 Requests</p>
+        <p class="text-xs text-gray-400 mt-1">Pending dispatch</p>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Incoming Queue -->
+      <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+        <div class="flex justify-between items-center border-b pb-4">
+          <h2 class="text-lg font-bold text-gray-900">Incoming Blood Batches for Testing</h2>
+          <button class="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100">
+            Refresh Queue
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="bg-gray-100 text-gray-600 border-b">
+                <th class="p-3">Unit ID</th>
+                <th class="p-3">Blood Type</th>
+                <th class="p-3">Source Collection</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr class="hover:bg-gray-50">
+                <td class="p-3 font-mono font-semibold text-gray-700">#BU-99021</td>
+                <td class="p-3"><span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs">O+</span></td>
+                <td class="p-3">USIU Drive (Red Cross)</td>
+                <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium">Pending Test</span></td>
+                <td class="p-3 text-right">
+                  <button onclick="selectUnit('BU-99021')" class="bg-gray-900 text-white px-3 py-1 rounded text-xs font-medium hover:bg-gray-700">Process</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="p-3 font-mono font-semibold text-gray-700">#BU-99022</td>
+                <td class="p-3"><span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs">A-</span></td>
+                <td class="p-3">KNH Donor Hub</td>
+                <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium">Pending Test</span></td>
+                <td class="p-3 text-right">
+                  <button onclick="selectUnit('BU-99022')" class="bg-gray-900 text-white px-3 py-1 rounded text-xs font-medium hover:bg-gray-700">Process</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Verification & Component Form -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+        <h2 class="text-lg font-bold text-gray-900 border-b pb-4">Lab Screening & Processing</h2>
+        
+        <form id="labTestForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Selected Unit ID</label>
+            <input type="text" id="targetUnitId" readonly value="#BU-99021" class="w-full bg-gray-100 border border-gray-300 rounded-md p-2 text-sm font-mono font-semibold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Infectious Disease Screening</label>
+            <select id="screeningStatus" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+              <option value="cleared">Cleared (Passed All Tests)</option>
+              <option value="rejected">Rejected (Contaminated / Unsafe)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-2">Component Separation</label>
+            <div class="space-y-2 text-sm">
+              <label class="flex items-center space-x-2">
+                <input type="checkbox" value="PRBC" checked class="rounded text-red-600">
+                <span>Packed Red Blood Cells (PRBC)</span>
+              </label>
+              <label class="flex items-center space-x-2">
+                <input type="checkbox" value="FFP" checked class="rounded text-red-600">
+                <span>Fresh Frozen Plasma (FFP)</span>
+              </label>
+              <label class="flex items-center space-x-2">
+                <input type="checkbox" value="Platelets" class="rounded text-red-600">
+                <span>Platelet Concentrate</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-red-600 text-white font-semibold py-2.5 rounded-md hover:bg-red-700 transition text-sm">
+            Save & Update Unit
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function selectUnit(id) {
+      document.getElementById('targetUnitId').value = '#' + id;
+    }
+
+    document.getElementById('labTestForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Lab record updated successfully!');
+    });
+  </script>
+</body>
+</html>
