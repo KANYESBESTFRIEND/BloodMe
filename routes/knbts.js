@@ -1,10 +1,54 @@
-// routes/knbts.js
 import express from 'express';
+import { supabase } from '../lib/supabase.js';
+
 const router = express.Router();
 
-// POST: Log test results & approve/discard unit
-router.post('/test-results', async (req, res) => {
-  // Your lab testing code here
+// Get all blood units pending lab screening
+router.get('/pending-tests', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('blood_units')
+      .select('*')
+      .eq('status', 'pending_test');
+
+    if (error) throw error;
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Update lab screening results for a unit
+router.post('/process-screening', async (req, res) => {
+  const { unitId, screeningStatus, components } = req.body;
+
+  try {
+    // 1. Insert or update record in lab_tests table
+    const { error: testError } = await supabase
+      .from('lab_tests')
+      .insert([
+        {
+          blood_unit_id: unitId,
+          screening_status: screeningStatus,
+          processed_components: components || []
+        }
+      ]);
+
+    if (testError) throw testError;
+
+    // 2. Update status in blood_units table
+    const newStatus = screeningStatus === 'cleared' ? 'approved' : 'discarded';
+    const { error: unitError } = await supabase
+      .from('blood_units')
+      .update({ status: newStatus })
+      .eq('id', unitId);
+
+    if (unitError) throw unitError;
+
+    res.json({ success: true, message: `Unit marked as ${newStatus}` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 export default router;
