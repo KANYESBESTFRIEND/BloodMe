@@ -1,30 +1,26 @@
-import 'dotenv/config';
-import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-import knbtsRoutes from './routes/knbts.js';
-import hospitalRoutes from './routes/hospital.js';
-import redcrossRoutes from './routes/redcross.js';
-import patientRoutes from './routes/patients.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
+const express = require('express');
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-// Middleware
+// 1. Core Middleware
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static('public')); // Serves frontend HTML files (donor.html, etc.)
 
-// API Routes (Connected to Supabase)
+// 2. Import Routes
+const hospitalRoutes = require('./routes/hospital');
+const knbtsRoutes = require('./routes/knbts');
+const redcrossRoutes = require('./routes/redcross');
+const patientRoutes = require('./routes/patients');
+const requestRoutes = require('./routes/requests');
+
+// 3. Mount Routes
+app.use('/api/hospital', hospitalRoutes);
 app.use('/api/knbts', knbtsRoutes);
-app.use('/api/inventory', hospitalRoutes);
 app.use('/api/redcross', redcrossRoutes);
 app.use('/api/patients', patientRoutes);
+app.use('/api', requestRoutes);
 
-// Start Server
+// 4. Start Server (Must be at the VERY BOTTOM)
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`BloodMe Express Server running on http://localhost:${PORT}`);
+  console.log(`BloodMe Express Server running on port ${PORT}`);
 });
