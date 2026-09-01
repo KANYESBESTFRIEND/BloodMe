@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KNBTS / KNH Lab Portal | BloodMe</title>
+  <title>BloodMe Dashboard - KNBTS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans">
 
-  <!-- Navigation -->
   <nav class="bg-red-700 text-white px-6 py-4 flex justify-between items-center shadow-md">
     <div class="flex items-center space-x-3">
       <div class="bg-white text-red-700 font-black text-xl px-3 py-1 rounded-md">BloodMe</div>
@@ -22,7 +22,6 @@
 
   <main class="max-w-7xl mx-auto p-6 space-y-8">
     
-    <!-- Metrics -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
         <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Pending Screening</p>
@@ -46,14 +45,12 @@
       </div>
     </div>
 
-    <!-- Main Content -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-      <!-- Incoming Queue -->
       <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
         <div class="flex justify-between items-center border-b pb-4">
-          <h2 class="text-lg font-bold text-gray-900">Incoming Blood Batches for Testing</h2>
-          <button class="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100">
+          <h2 class="text-lg font-bold text-gray-900">Incoming Hospital Blood Requests</h2>
+          <button onclick="loadRequests()" class="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100">
             Refresh Queue
           </button>
         </div>
@@ -62,42 +59,23 @@
           <table class="w-full text-left text-sm border-collapse">
             <thead>
               <tr class="bg-gray-100 text-gray-600 border-b">
-                <th class="p-3">Unit ID</th>
+                <th class="p-3">Request ID</th>
                 <th class="p-3">Blood Type</th>
-                <th class="p-3">Source Collection</th>
+                <th class="p-3">Units Needed</th>
+                <th class="p-3">Urgency</th>
                 <th class="p-3">Status</th>
-                <th class="p-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-mono font-semibold text-gray-700">#BU-99021</td>
-                <td class="p-3"><span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs">O+</span></td>
-                <td class="p-3">USIU Drive (Red Cross)</td>
-                <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium">Pending Test</span></td>
-                <td class="p-3 text-right">
-                  <button onclick="selectUnit('BU-99021')" class="bg-gray-900 text-white px-3 py-1 rounded text-xs font-medium hover:bg-gray-700">Process</button>
-                </td>
-              </tr>
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-mono font-semibold text-gray-700">#BU-99022</td>
-                <td class="p-3"><span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs">A-</span></td>
-                <td class="p-3">KNH Donor Hub</td>
-                <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium">Pending Test</span></td>
-                <td class="p-3 text-right">
-                  <button onclick="selectUnit('BU-99022')" class="bg-gray-900 text-white px-3 py-1 rounded text-xs font-medium hover:bg-gray-700">Process</button>
-                </td>
-              </tr>
+            <tbody id="requestsTableBody" class="divide-y divide-gray-100">
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Verification & Component Form -->
       <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
         <h2 class="text-lg font-bold text-gray-900 border-b pb-4">Lab Screening & Processing</h2>
         
-        <form id="labTestForm" class="space-y-4">
+        <form id="labTestForm" enctype="multipart/form-data" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Selected Unit ID</label>
             <input type="text" id="targetUnitId" readonly value="#BU-99021" class="w-full bg-gray-100 border border-gray-300 rounded-md p-2 text-sm font-mono font-semibold">
@@ -109,6 +87,12 @@
               <option value="cleared">Cleared (Passed All Tests)</option>
               <option value="rejected">Rejected (Contaminated / Unsafe)</option>
             </select>
+          </div>
+
+          <!-- File upload added into the Lab form -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Upload Lab Report Document</label>
+            <input type="file" name="avatar" id="knbtsFileInput" required class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
           </div>
 
           <div>
@@ -139,14 +123,65 @@
   </main>
 
   <script>
-    function selectUnit(id) {
-      document.getElementById('targetUnitId').value = '#' + id;
+    async function loadRequests() {
+      const tableBody = document.getElementById('requestsTableBody');
+      if (!tableBody) return;
+
+      try {
+        const response = await fetch('/api/requests');
+        const data = await response.json();
+        const requests = data.data || data || [];
+
+        tableBody.innerHTML = '';
+
+        if (requests.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No active requests found</td></tr>`;
+          return;
+        }
+
+        requests.forEach(req => {
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-gray-50';
+          row.innerHTML = `
+            <td class="p-3 font-mono text-xs font-semibold text-gray-700">${req.id || 'N/A'}</td>
+            <td class="p-3"><span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs">${req.blood_type}</span></td>
+            <td class="p-3 font-semibold">${req.units_needed}</td>
+            <td class="p-3"><span class="text-xs px-2 py-0.5 rounded-full font-medium ${req.urgency === 'high' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">${req.urgency}</span></td>
+            <td class="p-3 text-xs font-semibold">${req.status || 'Pending'}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Failed to load requests:', err.message);
+        tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-600 text-xs font-bold">Error loading requests</td></tr>`;
+      }
     }
 
-    document.getElementById('labTestForm').addEventListener('submit', (e) => {
+    // Handle form submission and file upload via Fetch
+    document.getElementById('labTestForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      alert('Lab record updated successfully!');
+      
+      const fileInput = document.getElementById('knbtsFileInput');
+      const formData = new FormData();
+      formData.append('avatar', fileInput.files[0]);
+      formData.append('screeningStatus', document.getElementById('screeningStatus').value);
+
+      try {
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.text();
+        alert('Lab record updated & ' + result);
+        document.getElementById('labTestForm').reset();
+        loadRequests();
+      } catch (err) {
+        console.error('Error handling submission:', err);
+        alert('Submission failed.');
+      }
     });
+
+    document.addEventListener('DOMContentLoaded', loadRequests);
   </script>
 </body>
 </html>

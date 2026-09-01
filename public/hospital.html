@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BloodMe - Hospital Management</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>BloodMe Dashboard - Hospital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
 
@@ -25,14 +26,14 @@
                 <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3">
                     <h3 class="font-bold text-gray-300 text-sm">Kenyatta Hospital (O- Neg)</h3>
                     <div class="flex space-x-2">
-                        <input type="number" id="vol-inv-002" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-mono text-center">
+                        <input type="number" id="vol-inv-002" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-center">
                         <button onclick="updateStockLevel('INV-002')" class="bg-blue-600 hover:bg-blue-500 text-xs font-bold px-4 py-2 rounded transition">Save</button>
                     </div>
                 </div>
                 <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3">
                     <h3 class="font-bold text-gray-300 text-sm">Nairobi Hospital (O- Neg)</h3>
                     <div class="flex space-x-2">
-                        <input type="number" id="vol-inv-006" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-mono text-center">
+                        <input type="number" id="vol-inv-006" placeholder="Pints" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm outline-none text-center">
                         <button onclick="updateStockLevel('INV-006')" class="bg-blue-600 hover:bg-blue-500 text-xs font-bold px-4 py-2 rounded transition">Save</button>
                     </div>
                 </div>
@@ -43,6 +44,15 @@
                     </button>
                 </div>
             </div>
+        </section>
+
+        <!-- Document / File Upload Section Added for Phase 5 -->
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
+            <h2 class="text-lg font-black mb-2 text-blue-400">Upload Hospital Dispatch Manifest</h2>
+            <form id="hospitalUploadForm" enctype="multipart/form-data" class="flex space-x-3 items-center">
+                <input type="file" name="avatar" id="hospitalFileInput" required class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-xs font-bold px-5 py-2.5 rounded-lg transition">Upload</button>
+            </form>
         </section>
 
         <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
@@ -60,7 +70,7 @@
                         </tr>
                     </thead>
                     <tbody id="hospital-queue-rows" class="divide-y divide-gray-700">
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
         </section>
@@ -85,32 +95,35 @@
         }
 
         async function loadHospitalQueue() {
-            const res = await fetch('/api/patients/waitlist');
-            const list = await res.json();
-            const container = document.getElementById('hospital-queue-rows');
-            container.innerHTML = '';
+            try {
+                const res = await fetch('/api/patients/waitlist');
+                const list = await res.json();
+                const container = document.getElementById('hospital-queue-rows');
+                container.innerHTML = '';
 
-            list.forEach(p => {
-                if (p.status.includes('Approved')) return; // Filter out finished orders
+                list.forEach(p => {
+                    if (p.status && p.status.includes('Approved')) return;
 
-                // Match mock inventory targets easily for demonstration tracking
-                const assumedInvTarget = p.blood_type === 'O-' ? 'INV-002' : 'INV-001';
+                    const assumedInvTarget = p.blood_type === 'O-' ? 'INV-002' : 'INV-001';
 
-                container.innerHTML += `
-                    <tr class="hover:bg-gray-700/20">
-                        <td class="p-3 font-semibold">${p.name}</td>
-                        <td class="p-3 text-center font-mono text-red-400 font-bold">${p.blood_type}</td>
-                        <td class="p-3 text-center font-mono">${p.units_needed} Pints</td>
-                        <td class="p-3 text-center text-xs text-gray-400">${p.patient_type}</td>
-                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-red-900 text-red-300">${p.priority}</span></td>
-                        <td class="p-3 text-right">
-                            <button onclick="allocateBloodToPatient('${p.id}', '${assumedInvTarget}')" class="bg-green-600 hover:bg-green-500 text-xs font-bold px-3 py-1.5 rounded transition">
-                                ✓ Allocate & Send SMS 2
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            });
+                    container.innerHTML += `
+                        <tr class="hover:bg-gray-700/20">
+                            <td class="p-3 font-semibold">${p.name}</td>
+                            <td class="p-3 text-center font-mono text-red-400 font-bold">${p.blood_type}</td>
+                            <td class="p-3 text-center font-mono">${p.units_needed} Pints</td>
+                            <td class="p-3 text-center text-xs text-gray-400">${p.patient_type}</td>
+                            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-red-900 text-red-300">${p.priority}</span></td>
+                            <td class="p-3 text-right">
+                                <button onclick="allocateBloodToPatient('${p.id}', '${assumedInvTarget}')" class="bg-green-600 hover:bg-green-500 text-xs font-bold px-3 py-1.5 rounded transition">
+                                    ✓ Allocate & Send SMS
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Could not load hospital queue", err);
+            }
         }
 
         async function allocateBloodToPatient(patientId, invId) {
@@ -122,7 +135,7 @@
 
             const data = await res.json();
             if(res.ok) {
-                alert("Success! Stock deducted and SMS Notification 2 (Blood Ready) broadcasted to patient phone contact!");
+                alert("Success! Stock deducted and notification dispatched.");
                 loadHospitalQueue();
             } else {
                 alert(data.message || "Fulfillment error.");
@@ -132,6 +145,27 @@
         function triggerSOS() {
             alert("SOS Broadcast Active: Urgent emergency tracking coordinates synchronized with Red Cross dispatch dashboards!");
         }
+
+        // Handle File Upload Form via Fetch
+        document.getElementById('hospitalUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('hospitalFileInput');
+            const formData = new FormData();
+            formData.append('avatar', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.text();
+                alert(result);
+                document.getElementById('hospitalUploadForm').reset();
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                alert('Upload failed.');
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', loadHospitalQueue);
     </script>

@@ -3,8 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BloodMe - Red Cross Logistics</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>BloodMe - Red Cross Dashboard</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 1. Supabase JS Client CDN (Load this FIRST) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 2. Your Realtime script will go right under it -->
+    <script src="/js/realtime-alerts.js"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
 
@@ -17,6 +25,7 @@
 
     <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-8">
         
+        <!-- Live Shortage Monitor -->
         <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
             <div class="flex justify-between items-center mb-4">
                 <div>
@@ -39,13 +48,41 @@
                         </tr>
                     </thead>
                     <tbody id="rc-critical-rows" class="divide-y divide-gray-700">
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
         </section>
 
-        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="md:col-span-1 space-y-4">
+        <!-- Live Hospital Requests Monitor -->
+        <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-lg font-black text-gray-200">Active Hospital Requests</h2>
+                    <p class="text-xs text-gray-400">Incoming requests broadcasted by regional medical centers</p>
+                </div>
+                <button onclick="loadRequests()" class="bg-gray-700 hover:bg-gray-600 text-xs font-bold px-3 py-1.5 rounded transition">🔄 Refresh Requests</button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-700 text-sm">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-xs font-bold text-gray-400 uppercase">
+                        <tr>
+                            <th class="p-3">Request ID</th>
+                            <th class="p-3">Blood Type</th>
+                            <th class="p-3 text-center">Units Needed</th>
+                            <th class="p-3 text-center">Urgency</th>
+                            <th class="p-3 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTableBody" class="divide-y divide-gray-700">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Drive Scheduler Section & File Upload Sidebar Component -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl md:col-span-2 space-y-4">
                 <h2 class="text-lg font-black text-gray-200">Schedule Donation Drive</h2>
                 <p class="text-xs text-gray-400">Deploy pop-up drive-through centers. Once scheduled, these instantly sync live to all user Donor profile dashboards.</p>
                 <form onsubmit="scheduleDrive(event)" class="space-y-3">
@@ -61,52 +98,104 @@
                         Broadcast Drive Parameters
                     </button>
                 </form>
-            </div>
 
-            <div class="md:col-span-2 space-y-4">
-                <h2 class="text-lg font-black text-gray-200">Active Mobile Camps / Donor Requests</h2>
-                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3" id="active-drives-box">
-                    <div class="flex justify-between items-center text-sm border-b border-gray-800 pb-2">
-                        <div>
-                            <p class="font-bold text-gray-300">Nairobi Central Blood Bank Drive</p>
-                            <p class="text-xs text-gray-500">Scheduled: Ongoing Core Deployment</p>
+                <div class="mt-6 pt-4 border-t border-gray-700">
+                    <h3 class="text-sm font-black text-gray-300 mb-3">Active Mobile Camps / Donor Requests</h3>
+                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-3" id="active-drives-box">
+                        <div class="flex justify-between items-center text-sm border-b border-gray-800 pb-2">
+                            <div>
+                                <p class="font-bold text-gray-300">Nairobi Central Blood Bank Drive</p>
+                                <p class="text-xs text-gray-500">Scheduled: Ongoing Core Deployment</p>
+                            </div>
+                            <span class="bg-green-900/50 text-green-400 font-mono text-xs px-2 py-0.5 rounded border border-green-800 font-bold">ACTIVE REGISTRATION</span>
                         </div>
-                        <span class="bg-green-900/50 text-green-400 font-mono text-xs px-2 py-0.5 rounded border border-green-800 font-bold">ACTIVE REGISTRATION</span>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+
+            <!-- File Upload Section Added for Official Dispatch Manifests & Reports -->
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4 md:col-span-1 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-black text-red-400 mb-1">Upload Dispatch Manifest</h2>
+                    <p class="text-xs text-gray-400 mb-4">Attach verified regulatory dispatch documents or route logs.</p>
+                </div>
+                <form id="redcrossUploadForm" enctype="multipart/form-data" class="space-y-4">
+                    <input type="file" name="avatar" id="redcrossFileInput" required class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-500">
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-xs font-bold py-2 rounded-lg transition shadow">Upload Manifest</button>
+                </form>
+            </section>
+        </div>
     </main>
+
+    <!-- Shared API Helper -->
+    <script src="/js/api.js"></script>
 
     <script>
         async function loadRedCrossMap() {
-            const res = await fetch('/api/redcross/critical');
-            const data = await res.json();
-            const container = document.getElementById('rc-critical-rows');
-            
-            if(data.length === 0) {
-                container.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-green-400 font-mono font-semibold">✓ Logistics Balance Stable: No facility shortage alarms triggered.</td></tr>`;
-                return;
-            }
+            try {
+                const res = await fetch('/api/redcross/critical');
+                const data = await res.json();
+                const container = document.getElementById('rc-critical-rows');
+                
+                if(data.length === 0) {
+                    container.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-green-400 font-mono font-semibold">✓ Logistics Balance Stable: No facility shortage alarms triggered.</td></tr>`;
+                    return;
+                }
 
-            container.innerHTML = '';
-            data.forEach(item => {
-                const badge = item.status === 'Out of Stock' ? 'bg-red-900 text-red-300 border border-red-700' : 'bg-amber-900 text-amber-300 border border-amber-700';
-                container.innerHTML += `
-                    <tr class="hover:bg-gray-700/20">
-                        <td class="p-3 font-bold">${item.hospital_name}</td>
-                        <td class="p-3 text-gray-400 text-xs">${item.location}</td>
-                        <td class="p-3 text-center font-mono font-black text-red-400">${item.blood_type}</td>
-                        <td class="p-3 text-center font-mono font-semibold">${item.units_left} Pints</td>
-                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs uppercase tracking-wider font-extrabold ${badge}">${item.status}</span></td>
-                        <td class="p-3 text-right">
-                            <button onclick="dispatchDelivery('${item.inventory_id}')" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3 py-1.5 rounded transition shadow">
-                                🚚 Dispatch Cargo Box (+10)
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            });
+                container.innerHTML = '';
+                data.forEach(item => {
+                    const badge = item.status === 'Out of Stock' ? 'bg-red-900 text-red-300 border border-red-700' : 'bg-amber-900 text-amber-300 border border-amber-700';
+                    container.innerHTML += `
+                        <tr class="hover:bg-gray-700/20">
+                            <td class="p-3 font-bold">${item.hospital_name}</td>
+                            <td class="p-3 text-gray-400 text-xs">${item.location}</td>
+                            <td class="p-3 text-center font-mono font-black text-red-400">${item.blood_type}</td>
+                            <td class="p-3 text-center font-mono font-semibold">${item.units_left} Pints</td>
+                            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs uppercase tracking-wider font-extrabold ${badge}">${item.status}</span></td>
+                            <td class="p-3 text-right">
+                                <button onclick="dispatchDelivery('${item.inventory_id}')" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3 py-1.5 rounded transition shadow">
+                                    🚚 Dispatch Cargo Box (+10)
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Failed to load critical map:", err.message);
+            }
+        }
+
+        async function loadRequests() {
+            const tableBody = document.getElementById('requestsTableBody');
+            if (!tableBody) return;
+
+            try {
+                const response = await apiRequest('/api/requests', { method: 'GET' });
+                const requests = response.data || [];
+
+                tableBody.innerHTML = '';
+
+                if (requests.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">No active requests found</td></tr>`;
+                    return;
+                }
+
+                requests.forEach(req => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-700/20';
+                    row.innerHTML = `
+                        <td class="p-3 font-mono text-xs font-bold text-gray-300">${req.id}</td>
+                        <td class="p-3 font-mono font-black text-red-400">${req.blood_type}</td>
+                        <td class="p-3 text-center font-semibold">${req.units_needed}</td>
+                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-extrabold ${req.urgency === 'high' ? 'bg-red-900 text-red-300' : 'bg-amber-900 text-amber-300'}">${req.urgency}</span></td>
+                        <td class="p-3 text-right text-xs text-gray-400">${req.status}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Failed to load requests:', err.message);
+                tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-400 text-xs">Error loading requests: ${err.message}</td></tr>`;
+            }
         }
 
         async function dispatchDelivery(invId) {
@@ -127,7 +216,6 @@
             const name = document.getElementById('drive-name').value;
             const date = document.getElementById('drive-date').value;
 
-            // Save configuration item inside running session state
             localStorage.setItem('latest_drive_venue', name);
             localStorage.setItem('latest_drive_date', date);
 
@@ -147,7 +235,31 @@
             alert("Drive parameter packet broadcasted successfully across the BloodMe environment network!");
         }
 
-        document.addEventListener('DOMContentLoaded', loadRedCrossMap);
+        // Handle File Upload Form via Fetch matching backend `/upload` route
+        document.getElementById('redcrossUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('redcrossFileInput');
+            const formData = new FormData();
+            formData.append('avatar', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.text();
+                alert(result);
+                document.getElementById('redcrossUploadForm').reset();
+            } catch (error) {
+                console.error('Error uploading manifest file:', error);
+                alert('Manifest upload failed.');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRedCrossMap();
+            loadRequests();
+        });
     </script>
 </body>
 </html>

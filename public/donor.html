@@ -33,6 +33,15 @@
                     <p><strong>Total Lifetime Contributions:</strong> 8 Pints saved</p>
                 </div>
             </section>
+
+            <!-- File Upload Section Added for Phase 5 -->
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4">
+                <h2 class="text-lg font-black text-green-400">Upload Medical Document</h2>
+                <form id="donorUploadForm" enctype="multipart/form-data" class="space-y-3">
+                    <input type="file" name="avatar" id="donorFileInput" required class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-green-600 file:text-white hover:file:bg-green-500">
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-500 text-xs font-bold py-2 rounded-lg transition shadow">Upload File</button>
+                </form>
+            </section>
         </div>
 
         <div class="md:col-span-2 space-y-6">
@@ -58,8 +67,6 @@
     <script>
         function checkSyncedRedCrossDrives() {
             const displayContainer = document.getElementById('donor-drives-display');
-            
-            // Look for any newly created drives the Red Cross portal just pushed out
             const remoteDriveName = localStorage.getItem('latest_drive_venue');
             const remoteDriveDate = localStorage.getItem('latest_drive_date');
 
@@ -80,7 +87,27 @@
             alert(`Pledge Registered! Thank you for scheduling a donation appointment at the "${venue}" camp. An SMS confirmation ticket has been logged to your device contact number.`);
         }
 
-        // Bootstrapping life cycles to load global drive variables
+        // Handle File Upload Form via Fetch
+        document.getElementById('donorUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('donorFileInput');
+            const formData = new FormData();
+            formData.append('avatar', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.text();
+                alert(result);
+                document.getElementById('donorUploadForm').reset();
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                alert('Upload failed.');
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', checkSyncedRedCrossDrives);
     </script>
 </body>

@@ -1,10 +1,11 @@
 // middleware/authMiddleware.js
 const { createClient } = require('@supabase/supabase-js');
 
+// Single Supabase client initialization reading from environment variables
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY;
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Verify JWT token sent in Bearer Auth header
 const requireAuth = async (req, res, next) => {

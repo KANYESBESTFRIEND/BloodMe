@@ -16,68 +16,83 @@
     </header>
 
     <main class="flex-grow flex items-center justify-center p-4">
-        <div class="bg-gray-800 border border-gray-700 p-6 md:p-8 rounded-2xl shadow-2xl max-w-md w-full space-y-6">
+        <div class="max-w-md w-full space-y-6">
             
-            <div class="flex border-b border-gray-700 text-center">
-                <button id="tab-login" onclick="switchAuthMode('login')" class="w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150">Sign In</button>
-                <button id="tab-signup" onclick="switchAuthMode('signup')" class="w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150">Create Account</button>
+            <!-- Main Authentication Card -->
+            <div class="bg-gray-800 border border-gray-700 p-6 md:p-8 rounded-2xl shadow-2xl space-y-6">
+                
+                <div class="flex border-b border-gray-700 text-center">
+                    <button id="tab-login" onclick="switchAuthMode('login')" class="w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150">Sign In</button>
+                    <button id="tab-signup" onclick="switchAuthMode('signup')" class="w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150">Create Account</button>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    
+                    <div>
+                        <h2 id="form-title" class="text-xl font-black">Welcome Back</h2>
+                        <p id="form-subtitle" class="text-xs text-gray-400">Log in to manage parameters or requests</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div id="field-name" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Full Name / Facility Title</label>
+                            <input type="text" id="auth-username" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Email Address</label>
+                            <input type="email" id="auth-email" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div id="field-phone" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Phone Number (SMS Contact)</label>
+                            <input type="tel" id="auth-phone" placeholder="+254..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div id="field-location" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">County Location</label>
+                            <input type="text" id="auth-location" placeholder="e.g. Nairobi" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Password</label>
+                            <input type="password" id="auth-password" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Access Authorization Role</label>
+                            <select id="auth-role" required onchange="handleRoleChange()" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
+                                <option value="patient">Patient (Request Blood & Track Waitlist)</option>
+                                <option value="donor">Donor (Find Drives & Log Status)</option>
+                                <option value="hospital">Hospital Staff (Manage Stock & Allocate)</option>
+                                <option value="knbts">KNBTS / Central Lab Officer (Testing & Screening)</option>
+                                <option value="redcross">Red Cross Logistics (Dispatch Cargo & SOS Tracking)</option>
+                            </select>
+                        </div>
+
+                        <!-- KNBTS Specific Officer Field -->
+                        <div id="field-knbts-badge" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-red-400 mb-1">KNBTS Service / Officer ID</label>
+                            <input type="text" id="auth-knbts-id" placeholder="e.g. KNBTS-NBI-8842" class="w-full bg-gray-900 border border-red-500/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="w-full mt-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-lg transition duration-150 shadow-lg">
+                        Authenticate Session
+                    </button>
+                </form>
             </div>
 
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-                
-                <div>
-                    <h2 id="form-title" class="text-xl font-black">Welcome Back</h2>
-                    <p id="form-subtitle" class="text-xs text-gray-400">Log in to manage parameters or requests</p>
-                </div>
+            <!-- Integrated File Upload Verification Component -->
+            <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-3">
+                <h2 class="text-sm font-black text-red-400 uppercase tracking-wide">Credential / Document Submission</h2>
+                <p class="text-xs text-gray-400">Upload official verification credentials or clearance certificates before platform login.</p>
+                <form id="indexUploadForm" enctype="multipart/form-data" class="space-y-3">
+                    <input type="file" name="avatar" id="indexFileInput" required class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-500">
+                    <button type="submit" class="w-full bg-gray-700 hover:bg-gray-600 text-xs font-bold py-2 rounded-lg transition shadow text-gray-200">Upload Verification File</button>
+                </form>
+            </section>
 
-                <div class="space-y-3">
-                    <div id="field-name" class="hidden">
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Full Name / Facility Title</label>
-                        <input type="text" id="auth-username" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Email Address</label>
-                        <input type="email" id="auth-email" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-
-                    <div id="field-phone" class="hidden">
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Phone Number (SMS Contact)</label>
-                        <input type="tel" id="auth-phone" placeholder="+254..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-
-                    <div id="field-location" class="hidden">
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">County Location</label>
-                        <input type="text" id="auth-location" placeholder="e.g. Nairobi" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Password</label>
-                        <input type="password" id="auth-password" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Access Authorization Role</label>
-                        <select id="auth-role" required onchange="handleRoleChange()" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
-                            <option value="patient">Patient (Request Blood & Track Waitlist)</option>
-                            <option value="donor">Donor (Find Drives & Log Status)</option>
-                            <option value="hospital">Hospital Staff (Manage Stock & Allocate)</option>
-                            <option value="knbts">KNBTS / Central Lab Officer (Testing & Screening)</option>
-                            <option value="redcross">Red Cross Logistics (Dispatch Cargo & SOS Tracking)</option>
-                        </select>
-                    </div>
-
-                    <!-- KNBTS Specific Officer Field -->
-                    <div id="field-knbts-badge" class="hidden">
-                        <label class="block text-xs font-bold uppercase text-red-400 mb-1">KNBTS Service / Officer ID</label>
-                        <input type="text" id="auth-knbts-id" placeholder="e.g. KNBTS-NBI-8842" class="w-full bg-gray-900 border border-red-500/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
-                    </div>
-                </div>
-
-                <button type="submit" id="submit-btn" class="w-full mt-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-lg transition duration-150 shadow-lg">
-                    Authenticate Session
-                </button>
-            </form>
         </div>
     </main>
 
@@ -144,6 +159,27 @@
             if (selectedRole === 'knbts') window.location.href = '/knbts.html';
             if (selectedRole === 'redcross') window.location.href = '/redcross.html';
         }
+
+        // Handle File Upload Form via Fetch matching backend `/upload` route
+        document.getElementById('indexUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('indexFileInput');
+            const formData = new FormData();
+            formData.append('avatar', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.text();
+                alert(result);
+                document.getElementById('indexUploadForm').reset();
+            } catch (error) {
+                console.error('Error uploading credential file:', error);
+                alert('Credential upload failed.');
+            }
+        });
     </script>
 </body>
 </html>

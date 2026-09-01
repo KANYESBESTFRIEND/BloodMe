@@ -1,5 +1,5 @@
-import express from 'express';
-import { supabase } from '../lib/supabase.js';
+const express = require('express');
+const { supabase } = require('../lib/supabase');
 
 const router = express.Router();
 
@@ -95,4 +95,4 @@ router.post('/allocate', async (req, res) => {
   }
 });
 
-export default router;
+module.exports = router;
