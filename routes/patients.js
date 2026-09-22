@@ -3,7 +3,7 @@ const { supabase } = require('../lib/supabase');
 
 const router = express.Router();
 
-// Patient Blood Request
+// Smart Waitlist / Request Route
 router.post('/request', async (req, res) => {
   const { name, blood_type, units_needed, patient_type, hospital_id } = req.body;
   const priority = patient_type === 'In-Patient' ? 'High' : 'Medium';
@@ -27,20 +27,36 @@ router.post('/request', async (req, res) => {
     if (error) throw error;
 
     res.json({
-      message: 'Patient added to waitlist. SMS 1 (Request Approved) sent!',
+      message: 'Patient added to waitlist successfully!',
       patient: data[0]
     });
   } catch (err) {
+    console.error("ERROR in /request:", err); // <--- Added for debugging
     res.status(500).json({ message: err.message });
   }
 });
 
-// Approve & Allocate Units
+// Fetch Waitlist Route (For populating the table queue)
+router.get('/waitlist', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('blood_requests')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (err) {
+    console.error("ERROR in GET /waitlist:", err); // <--- Added for debugging
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Approve & Allocate Units Route
 router.post('/allocate', async (req, res) => {
   const { patient_id, inventory_id } = req.body;
 
   try {
-    // 1. Fetch patient and inventory data
     const { data: patient, error: pErr } = await supabase
       .from('blood_requests')
       .select('*')
@@ -61,13 +77,11 @@ router.post('/allocate', async (req, res) => {
       return res.status(400).json({ message: 'Not enough blood units in inventory!' });
     }
 
-    // 2. Calculate new stock
     const newUnits = stock.units_available - patient.units_needed;
     let newStatus = 'Normal';
     if (newUnits === 0) newStatus = 'Out of Stock';
     else if (newUnits <= 5) newStatus = 'Critical';
 
-    // 3. Update inventory
     const { data: updatedStock, error: stockUpErr } = await supabase
       .from('blood_units')
       .update({ units_available: newUnits, status: newStatus })
@@ -76,7 +90,6 @@ router.post('/allocate', async (req, res) => {
 
     if (stockUpErr) throw stockUpErr;
 
-    // 4. Update request status
     const { data: updatedPatient, error: patUpErr } = await supabase
       .from('blood_requests')
       .update({ status: 'Approved: Blood Ready for Collection' })
@@ -86,11 +99,12 @@ router.post('/allocate', async (req, res) => {
     if (patUpErr) throw patUpErr;
 
     res.json({
-      message: 'Blood units allocated successfully. SMS 2 (Blood Approved) triggered!',
+      message: 'Blood units allocated successfully!',
       patient: updatedPatient[0],
       updated_stock: updatedStock[0]
     });
   } catch (err) {
+    console.error("ERROR in /allocate:", err); // <--- Added for debugging
     res.status(500).json({ message: err.message });
   }
 });

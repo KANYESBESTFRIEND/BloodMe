@@ -52,9 +52,9 @@
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Target Medical Facility</label>
                         <select id="pat-hospital" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-red-500 outline-none">
-                            <option value="HOSP-001">Kenyatta National Hospital</option>
-                            <option value="HOSP-002">The Nairobi Hospital</option>
-                            <option value="HOSP-003">Mbagathi County Hospital</option>
+                            <option value="Kenyatta National Hospital">Kenyatta National Hospital</option>
+                            <option value="The Nairobi Hospital">The Nairobi Hospital</option>
+                            <option value="Mbagathi County Hospital">Mbagathi County Hospital</option>
                         </select>
                     </div>
                     <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg transition shadow-md">
@@ -63,7 +63,7 @@
                 </form>
             </section>
 
-            <!-- File Upload Section Added for Patient Document Submissions -->
+            <!-- File Upload Section -->
             <section class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4">
                 <h2 class="text-lg font-black text-red-400">Upload Prescription / Form</h2>
                 <form id="patientUploadForm" enctype="multipart/form-data" class="space-y-3">
@@ -81,8 +81,12 @@
                     <select id="search-blood" class="bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 font-mono font-bold text-red-400 focus:border-red-500 outline-none">
                         <option value="O-">O-</option>
                         <option value="O+">O+</option>
-                        <option value="A+">A+</option>
                         <option value="A-">A-</option>
+                        <option value="A+">A+</option>
+                        <option value="B-">B-</option>
+                        <option value="B+">B+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="AB+">AB+</option>
                     </select>
                     <button onclick="searchHospitalStock()" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-lg font-semibold transition text-sm">
                         Search Hospital Inventory
@@ -116,7 +120,7 @@
     </main>
 
     <script>
-        // Form transmission into the backend Express routing layers
+        // Form transmission into the backend Express routing layers on port 5000
         async function submitPatientRequest(e) {
             e.preventDefault();
             const data = {
@@ -127,43 +131,57 @@
                 hospital_id: document.getElementById('pat-hospital').value
             };
 
-            const res = await fetch('/api/patients/request', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
+            try {
+                const res = await fetch('/api/patients/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
 
-            if (res.ok) {
-                alert("SMS Notification 1 Sent: Request Approved onto System Waitlist Queue!");
-                document.getElementById('pat-name').value = '';
-                document.getElementById('pat-units').value = '';
-                loadWaitlist();
+                const text = await res.text();
+                const result = text ? JSON.parse(text) : {};
+
+                if (res.ok) {
+                    alert("Request Approved and added to System Waitlist Queue!");
+                    document.getElementById('pat-name').value = '';
+                    document.getElementById('pat-units').value = '';
+                    loadWaitlist();
+                } else {
+                    alert("Error: " + (result.message || result.error));
+                }
+            } catch (err) {
+                console.error('Request failed:', err);
+                alert('Could not submit request to server.');
             }
         }
 
-        // Fetch operational metrics from standard database array endpoints
+        // Fetch operational metrics from database endpoint
         async function loadWaitlist() {
-            const res = await fetch('/api/patients/waitlist');
-            const list = await res.json();
-            const container = document.getElementById('waitlist-rows');
-            container.innerHTML = '';
+            try {
+                const res = await fetch('/api/patients/waitlist');
+                if (!res.ok) return; 
+                const list = await res.json();
+                const container = document.getElementById('waitlist-rows');
+                container.innerHTML = '';
 
-            list.forEach(p => {
-                const badge = p.priority === 'High' ? 'bg-red-900/50 text-red-400 border border-red-800' : 'bg-amber-900/40 text-amber-400 border border-amber-800';
-                container.innerHTML += `
-                    <tr class="hover:bg-gray-700/20">
-                        <td class="p-3 font-semibold">${p.name}</td>
-                        <td class="p-3 text-center font-mono text-red-400 font-bold">${p.blood_type}</td>
-                        <td class="p-3 text-center font-mono">${p.units_needed}</td>
-                        <td class="p-3 text-center text-xs text-gray-400">${p.patient_type}</td>
-                        <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold ${badge}">${p.priority}</span></td>
-                        <td class="p-3 text-right text-xs font-mono text-green-400 font-semibold">${p.status}</td>
-                    </tr>
-                `;
-            });
+                list.forEach(p => {
+                    const badge = p.priority === 'High' ? 'bg-red-900/50 text-red-400 border border-red-800' : 'bg-amber-900/40 text-amber-400 border border-amber-800';
+                    container.innerHTML += `
+                        <tr class="hover:bg-gray-700/20">
+                            <td class="p-3 font-semibold">${p.patient_name}</td>
+                            <td class="p-3 text-center font-mono text-red-400 font-bold">${p.blood_type}</td>
+                            <td class="p-3 text-center font-mono">${p.units_needed}</td>
+                            <td class="p-3 text-center text-xs text-gray-400">${p.patient_type}</td>
+                            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold ${badge}">${p.priority}</span></td>
+                            <td class="p-3 text-right text-xs font-mono text-green-400 font-semibold">${p.status}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error('Failed to load waitlist queue:', err);
+            }
         }
 
-        // Search engine endpoint query configuration
         async function searchHospitalStock() {
             const targetBlood = document.getElementById('search-blood').value;
             const resultsBox = document.getElementById('search-results');
@@ -188,7 +206,6 @@
             }
         }
 
-        // Handle File Upload Form via Fetch
         document.getElementById('patientUploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const fileInput = document.getElementById('patientFileInput');
@@ -196,7 +213,7 @@
             formData.append('avatar', fileInput.files[0]);
 
             try {
-                const response = await fetch('/upload', {
+                const response = await fetch('http://localhost:5000/upload', {
                     method: 'POST',
                     body: formData
                 });

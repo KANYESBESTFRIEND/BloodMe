@@ -51,4 +51,36 @@ router.post('/process-screening', async (req, res) => {
   }
 });
 
+// 3. Get active hospital blood shortages for the live monitor
+router.get('/api/shortages', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('blood_shortages')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 4. Broadcast pop-up donation drive parameters
+router.post('/api/drives', async (req, res) => {
+  const { drive_name, target_date } = req.body;
+  
+  try {
+    const { data, error } = await supabase
+      .from('donation_drives')
+      .insert([{ drive_name, target_date, status: 'Active' }])
+      .select();
+
+    if (error) throw error;
+    res.status(201).json({ success: true, drive: data[0] });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

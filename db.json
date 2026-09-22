@@ -95,5 +95,137 @@
       "last_donation_date": "2026-05-20",
       "is_eligible": false
     }
+  ],
+  "users": [
+    {
+      "id": "local-user-1789832648523",
+      "email": "sekanisophia@gmail.com",
+      "password": "Alchemysouls97",
+      "user_metadata": {
+        "full_name": "Sophia Shikwe",
+        "phone": "+254721881751",
+        "location": "Nairobi",
+        "role": "patient",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-19T15:44:08.524Z"
+    },
+    {
+      "id": "local-user-1789989153594",
+      "email": "nkodula@gmail.com",
+      "password": "Alchemysouls97",
+      "user_metadata": {
+        "full_name": "Nicola Kodula",
+        "phone": "+254115424710",
+        "location": "Nairobi",
+        "role": "patient",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T11:12:33.595Z"
+    },
+    {
+      "id": "local-user-1789990530246",
+      "email": "mwangifrancisch@gmail.com",
+      "password": "LifeOfPi",
+      "user_metadata": {
+        "full_name": "Francis Mwangi",
+        "phone": "+25419121673",
+        "location": "Nairobi",
+        "role": "patient",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T11:35:30.247Z"
+    },
+    {
+      "id": "local-user-1789991815825",
+      "email": "maowiti@usiu.ac.ke",
+      "password": "bighero6",
+      "user_metadata": {
+        "full_name": "Michelle Owiti",
+        "phone": "0793552824",
+        "location": "Nairobi",
+        "role": "patient",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T11:56:55.834Z"
+    },
+    {
+      "id": "local-user-1789996474656",
+      "email": "c8ntprincess@gmail.com",
+      "password": "SophiaTheFirst",
+      "user_metadata": {
+        "full_name": "Sekani",
+        "phone": "+254721881897",
+        "location": "Nairobi",
+        "role": "patient",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T13:14:34.656Z"
+    },
+    {
+      "id": "local-user-1789999874739",
+      "email": "aw123@gmail.com",
+      "password": "Mulan",
+      "user_metadata": {
+        "full_name": "Aw Marie",
+        "phone": "+25472056789",
+        "location": "Nairobi",
+        "role": "donor",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T14:11:14.740Z"
+    },
+    {
+      "id": "local-user-1790000502838",
+      "email": "orengo@gmail.com",
+      "password": "matiooon",
+      "user_metadata": {
+        "full_name": "Marion Orengo",
+        "phone": "+254721881897",
+        "location": "Nairobi",
+        "role": "hospital",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T14:21:42.838Z"
+    },
+    {
+      "id": "local-user-1790002801049",
+      "email": "smjuguna@gmail.com",
+      "password": "WhiteForest",
+      "user_metadata": {
+        "full_name": "Samuel Njuguna",
+        "phone": "+25472175957",
+        "location": "Nairobi",
+        "role": "hospital",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T15:00:01.049Z"
+    },
+    {
+      "id": "local-user-1790004016687",
+      "email": "joymmturi@gmail.com",
+      "password": "HADETOWN",
+      "user_metadata": {
+        "full_name": "Muturi J",
+        "phone": "+2547786934",
+        "location": "Nairobi",
+        "role": "knbts",
+        "knbts_id": "KNBTS-NRB-042"
+      },
+      "created_at": "2026-09-21T15:20:16.687Z"
+    },
+    {
+      "id": "local-user-1790006373081",
+      "email": "karlab@gmail.com",
+      "password": "karkacita",
+      "user_metadata": {
+        "full_name": "Karla B",
+        "phone": "+25472768494",
+        "location": "Nairobi",
+        "role": "redcross",
+        "knbts_id": ""
+      },
+      "created_at": "2026-09-21T15:59:33.083Z"
+    }
   ]
 }

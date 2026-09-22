@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BloodMe - Access Portal</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col justify-between font-sans">
 
@@ -22,11 +22,11 @@
             <div class="bg-gray-800 border border-gray-700 p-6 md:p-8 rounded-2xl shadow-2xl space-y-6">
                 
                 <div class="flex border-b border-gray-700 text-center">
-                    <button id="tab-login" onclick="switchAuthMode('login')" class="w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150">Sign In</button>
-                    <button id="tab-signup" onclick="switchAuthMode('signup')" class="w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150">Create Account</button>
+                    <button type="button" id="tab-login" class="w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150">Sign In</button>
+                    <button type="button" id="tab-signup" class="w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150">Create Account</button>
                 </div>
 
-                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <form id="auth-form" class="space-y-4">
                     
                     <div>
                         <h2 id="form-title" class="text-xl font-black">Welcome Back</h2>
@@ -61,7 +61,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Access Authorization Role</label>
-                            <select id="auth-role" required onchange="handleRoleChange()" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
+                            <select id="auth-role" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500 text-gray-200 font-medium">
                                 <option value="patient">Patient (Request Blood & Track Waitlist)</option>
                                 <option value="donor">Donor (Find Drives & Log Status)</option>
                                 <option value="hospital">Hospital Staff (Manage Stock & Allocate)</option>
@@ -96,14 +96,27 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        const SUPABASE_URL = 'https://uialpkgythahagwzzid.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpYWxwa2d5dGhhaGFnd2d6emlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0MTg1MDAsImV4cCI6MjEwMjk5NDUwMH0.mWIAALWU2hlOe1m-qTPd9DiZHCFGTKcwFDSesXyLNiM';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         let currentMode = 'login';
 
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const fTitle = document.getElementById('form-title');
+        const fSub = document.getElementById('form-subtitle');
+        const sBtn = document.getElementById('submit-btn');
+        const fName = document.getElementById('field-name');
+        const fPhone = document.getElementById('field-phone');
+        const fLoc = document.getElementById('field-location');
+        const knbtsField = document.getElementById('field-knbts-badge');
+        const authRole = document.getElementById('auth-role');
+
         function handleRoleChange() {
-            const role = document.getElementById('auth-role').value;
-            const knbtsField = document.getElementById('field-knbts-badge');
-            
-            // Show Officer Service ID input if signing up as KNBTS
+            const role = authRole.value;
             if (role === 'knbts' && currentMode === 'signup') {
                 knbtsField.classList.remove('hidden');
             } else {
@@ -113,19 +126,9 @@
 
         function switchAuthMode(mode) {
             currentMode = mode;
-            const tLogin = document.getElementById('tab-login');
-            const tSignup = document.getElementById('tab-signup');
-            const fTitle = document.getElementById('form-title');
-            const fSub = document.getElementById('form-subtitle');
-            const sBtn = document.getElementById('submit-btn');
-
-            const fName = document.getElementById('field-name');
-            const fPhone = document.getElementById('field-phone');
-            const fLoc = document.getElementById('field-location');
-
             if (mode === 'signup') {
-                tLogin.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
-                tSignup.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
+                tabLogin.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
+                tabSignup.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
                 fTitle.innerText = "Register System Access";
                 fSub.innerText = "Join the unified BloodMe registry network";
                 sBtn.innerText = "Complete Registration";
@@ -134,8 +137,8 @@
                 fPhone.classList.remove('hidden');
                 fLoc.classList.remove('hidden');
             } else {
-                tLogin.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
-                tSignup.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
+                tabLogin.className = "w-1/2 pb-3 font-bold text-red-500 border-b-2 border-red-500 transition duration-150";
+                tabSignup.className = "w-1/2 pb-3 font-bold text-gray-400 hover:text-gray-200 transition duration-150";
                 fTitle.innerText = "Welcome Back";
                 fSub.innerText = "Log in to manage parameters or requests";
                 sBtn.innerText = "Authenticate Session";
@@ -144,24 +147,72 @@
                 fPhone.classList.add('hidden');
                 fLoc.classList.add('hidden');
             }
-
             handleRoleChange();
         }
 
-        function handleAuthSubmit(event) {
+        tabLogin.onclick = () => switchAuthMode('login');
+        tabSignup.onclick = () => switchAuthMode('signup');
+        authRole.onchange = handleRoleChange;
+
+        document.getElementById('auth-form').onsubmit = async (event) => {
             event.preventDefault();
-            const selectedRole = document.getElementById('auth-role').value;
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const selectedRole = authRole.value;
 
-            // Redirect based on selected role
-            if (selectedRole === 'patient') window.location.href = '/patient.html';
-            if (selectedRole === 'donor') window.location.href = '/donor.html';
-            if (selectedRole === 'hospital') window.location.href = '/hospital.html';
-            if (selectedRole === 'knbts') window.location.href = '/knbts.html';
-            if (selectedRole === 'redcross') window.location.href = '/redcross.html';
-        }
+            try {
+                if (currentMode === 'signup') {
+                    const fullName = document.getElementById('auth-username').value;
+                    const phone = document.getElementById('auth-phone').value;
+                    const location = document.getElementById('auth-location').value;
+                    const knbtsId = document.getElementById('auth-knbts-id').value;
 
-        // Handle File Upload Form via Fetch matching backend `/upload` route
-        document.getElementById('indexUploadForm').addEventListener('submit', async (e) => {
+                    // Routes through our local Express server to bypass network/fetch blocks
+                    const response = await fetch('/api/auth/signup', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password,
+                            options: {
+                                data: {
+                                    full_name: fullName,
+                                    phone: phone,
+                                    location: location,
+                                    role: selectedRole,
+                                    knbts_id: knbtsId
+                                }
+                            }
+                        })
+                    });
+
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || 'Registration failed');
+                    
+                    alert('Registration successful!');
+                } else {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                    if (error) throw error;
+                    alert('Login successful!');
+                }
+
+                if (selectedRole === 'patient') window.location.href = '/patient.html';
+                else if (selectedRole === 'donor') window.location.href = '/donor.html';
+                else if (selectedRole === 'hospital') window.location.href = '/hospital.html';
+                else if (selectedRole === 'knbts') window.location.href = '/knbts.html';
+                else if (selectedRole === 'redcross') window.location.href = '/redcross.html';
+
+            } catch (err) {
+                console.error('Auth error:', err);
+                alert('Authentication Error: ' + err.message);
+            }
+        };
+
+        document.getElementById('indexUploadForm').onsubmit = async (e) => {
             e.preventDefault();
             const fileInput = document.getElementById('indexFileInput');
             const formData = new FormData();
@@ -179,7 +230,7 @@
                 console.error('Error uploading credential file:', error);
                 alert('Credential upload failed.');
             }
-        });
+        };
     </script>
 </body>
 </html>
